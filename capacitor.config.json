@@ -1,0 +1,8 @@
+{
+  "appId": "de.haushaltsbuch.app",
+  "appName": "Haushaltsbuch",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#b8f5d0"
+  }
+}

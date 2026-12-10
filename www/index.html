@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b8f5d0">
+<title>Haushaltsbuch</title>
+<style>
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(vendor/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(vendor/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(vendor/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:500;font-display:swap;src:url(vendor/space-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(vendor/space-grotesk-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0d0c);--ink:light-dark(#0b0b0b,#f1f3f1);--mute:light-dark(#5d625f,#a3aaa6);--line:light-dark(#e4e6e5,#262927);--soft:light-dark(#f4f5f4,#161816);--mint:#b8f5d0;--mintInk:#0b0b0b;--neg:light-dark(#c8341f,#ff8a78);--fieldbg:light-dark(#b8f5d0,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+h2{font-size:20px;margin:0 0 12px;line-height:1.2}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0 40px;padding:24px}.side{position:sticky;top:24px;align-self:start}}
+.field{background:var(--fieldbg);color:var(--mintInk);padding:16px max(4vw,16px) 22px}
+@media(min-width:900px){.field{border-radius:18px}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top h1{font-size:17px;margin:0;font-weight:700}
+.mnav{display:flex;align-items:center;gap:4px}
+.mnav button{background:transparent;border:1.5px solid #0b0b0b33;color:#0b0b0b;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
+.mnav span{font-weight:600;min-width:9.5em;text-align:center;font-size:16px}
+.saldo{font-size:clamp(44px,13vw,64px);font-weight:700;line-height:1.05;margin:14px 0 2px;white-space:nowrap;letter-spacing:-.02em}
+.saldo.neg{color:#a1220f}
+.sub{font-size:14px;opacity:.75}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.io>div{background:#ffffff8c;border-radius:12px;padding:10px 12px}
+.io b{display:block;font-family:"Space Grotesk";font-size:22px;white-space:nowrap}
+.io small{font-size:13px}
+.bar{height:8px;border-radius:4px;background:#0b0b0b1f;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#0b0b0b;border-radius:4px}
+.box{padding:22px max(4vw,16px)}
+@media(min-width:900px){.box{padding:24px 0}}
+form{display:grid;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px}
+.seg label{display:flex;align-items:center;justify-content:center;height:44px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--mute)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked+span{color:var(--ink)}
+.seg label:has(input:checked){background:var(--bg);box-shadow:0 1px 3px #0002}
+.seg label:has(input:focus-visible){outline:2px solid var(--ink)}
+.amt{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;background:var(--bg)}
+.amt:focus-within{border-color:var(--ink)}
+.amt input{border:0;outline:0;font:700 30px "Space Grotesk",sans-serif;padding:8px 0;width:100%;background:transparent;color:var(--ink)}
+.amt span{font:700 26px "Space Grotesk";color:var(--mute)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.5em);gap:10px}
+select,input[type=text],input[type=date],input[type=search]{width:100%;height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:16px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+select:focus,input:focus{outline:none;border-color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{height:50px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px Inter,sans-serif;padding:0 18px;cursor:pointer;flex:1}
+.btn.o{background:transparent;color:var(--ink);flex:0 0 auto}
+.btn.del{background:transparent;border-color:var(--neg);color:var(--neg);flex:0 0 auto}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.kat{display:grid;gap:10px}
+.k{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:15px}
+.k .t{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.k .bar{grid-column:1/-1;margin-top:2px;background:var(--soft);height:10px}.k .bar i{background:var(--ink)}
+.k.e .bar i{background:#3fbf7a}
+.hint{color:var(--mute);font-size:14px;margin:0}
+.year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:130px;margin-top:6px}
+.year button{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:2px;border-radius:6px;padding:2px 1px}
+.year button:focus-visible{outline:2px solid var(--ink)}
+.year .pair{flex:1;display:flex;align-items:flex-end;gap:2px;justify-content:center}
+.year .pair i{width:42%;max-width:14px;border-radius:3px 3px 0 0;min-height:2px}
+.year .pi{background:#3fbf7a}.year .pa{background:var(--ink)}
+.year em{font-style:normal;font-size:11px;text-align:center;color:var(--mute)}
+.year button.on em{color:var(--ink);font-weight:700}
+.year button.on{background:var(--soft)}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.list{list-style:none;margin:0;padding:0}
+.day{font-size:13px;color:var(--mute);padding:14px 0 4px;font-weight:600}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding:11px 8px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;color:inherit;font:inherit}
+.it:hover{background:var(--soft)}
+.it .n{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .c{font-size:13px;color:var(--mute);grid-column:1}
+.it .b{grid-row:1/3;grid-column:2;align-self:center;font:700 17px "Space Grotesk";white-space:nowrap}
+.it .b.in{color:#1f9a59}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .it .b.in{color:#7be3a7}}
+:root[data-theme=dark] .it .b.in{color:#7be3a7}
+.it.sel{background:var(--soft);outline:2px solid var(--ink)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.tools .btn{flex:1 1 140px;height:46px;font-size:15px}
+.status{font-size:13px;color:var(--mute);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;transition:transform .25s;z-index:9;max-width:92vw}
+.toast.show{transform:translate(-50%,0)}
+.toast button{background:var(--mint);color:#0b0b0b;border:0;border-radius:8px;height:36px;padding:0 12px;font-weight:600;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.empty{padding:22px;text-align:center;color:var(--mute);background:var(--soft);border-radius:12px}
+.sec{border-top:1px solid var(--line)}
+@media(min-width:900px){.sec:first-child{border-top:0}}
+.main{padding-bottom:60px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="side">
+  <section class="field" aria-label="Monatsübersicht">
+   <div class="top"><h1>Haushaltsbuch</h1>
+    <div class="mnav"><button id="prev" aria-label="Vorheriger Monat">‹</button><span id="mname">–</span><button id="next" aria-label="Nächster Monat">›</button></div></div>
+   <div class="saldo num" id="saldo">0,00 €</div>
+   <div class="sub" id="saldoTxt">Saldo in diesem Monat</div>
+   <div class="io">
+    <div><small>Einnahmen</small><b id="ein">0,00 €</b><div class="bar"><i id="einBar" style="width:0"></i></div></div>
+    <div><small>Ausgaben</small><b id="aus">0,00 €</b><div class="bar"><i id="ausBar" style="width:0"></i></div></div>
+   </div>
+  </section>
+  <section class="box" aria-label="Buchung eintragen">
+   <h2 id="ftitle">Neue Buchung</h2>
+   <form id="f" autocomplete="off">
+    <div class="seg" role="radiogroup" aria-label="Art">
+     <label><input type="radio" name="t" value="A" checked><span>Ausgabe</span></label>
+     <label><input type="radio" name="t" value="E"><span>Einnahme</span></label>
+    </div>
+    <label class="amt"><input id="betrag" inputmode="decimal" placeholder="0,00" aria-label="Betrag in Euro" required><span>€</span></label>
+    <div class="row2"><select id="kat" aria-label="Kategorie"></select><input type="date" id="datum" aria-label="Datum" required></div>
+    <input type="text" id="besch" placeholder="Beschreibung (optional)" aria-label="Beschreibung" maxlength="120">
+    <div class="btns"><button class="btn" id="save" type="submit">Speichern</button><button class="btn del" id="del" type="button" hidden>Löschen</button><button class="btn o" id="cancel" type="button" hidden>Abbrechen</button></div>
+   </form>
+  </section>
+ </div>
+ <div class="main">
+  <section class="box sec"><h2>Ausgaben nach Kategorie</h2><div class="kat" id="katAus"></div>
+   <div id="katEinWrap" hidden><h2 style="margin-top:22px">Einnahmen nach Kategorie</h2><div class="kat" id="katEin"></div></div></section>
+  <section class="box sec"><h2 id="ytitle">Jahresverlauf</h2><p class="hint" id="ysum"></p><div class="year" id="year"></div>
+   <div class="leg"><span><i style="background:#3fbf7a"></i>Einnahmen</span><span><i style="background:var(--ink)"></i>Ausgaben</span><span>Tippen wechselt den Monat</span></div></section>
+  <section class="box sec"><h2>Buchungen</h2><input type="search" id="q" placeholder="Suchen in allen Buchungen …" aria-label="Buchungen suchen"><ul class="list" id="list"></ul></section>
+  <section class="box sec"><h2>Daten</h2><p class="hint">Excel-Datei sichern (z. B. in Google Drive oder per E-Mail) oder Buchungen aus Ihrer bisherigen Excel-Datei (Blatt „Buchungen“) oder einer CSV übernehmen.</p>
+   <div class="tools"><button class="btn o" id="exp" type="button">Als Excel sichern</button><button class="btn o" id="imp" type="button">Excel/CSV importieren</button><input type="file" id="file" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,text/comma-separated-values" hidden></div>
+   <p class="status" id="status">Wird geladen …</p></section>
+ </div>
+</div>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tbtn" type="button" hidden>Rückgängig</button></div>
+<script src="vendor/xlsx.full.min.js"></script>
+<script>
+{
+const KE=["Gehalt / Lohn","Rente","Kindergeld","Nebeneinkünfte","Zinsen / Dividenden","Erstattungen","Sonstige Einnahmen"];
+const KA=["Miete / Wohnen","Strom / Gas / Wasser","Lebensmittel","Drogerie / Haushalt","Versicherungen","Auto / Tanken","Bus / Bahn","Telefon / Internet","Abos / Rundfunk","Gesundheit / Apotheke","Kleidung","Freizeit / Hobby","Restaurant / Café","Urlaub / Reisen","Geschenke / Spenden","Kredite / Raten","Sparen / Rücklagen","Sonstige Ausgaben"];
+const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>n.toLocaleString("de-DE",{style:"currency",currency:"EUR"});
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const parseAmt=s=>{s=String(s).trim().replace(/[€\s]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");const n=Math.round(parseFloat(s)*100)/100;return isFinite(n)?Math.abs(n):NaN};
+// Native Android-Funktionen (Capacitor). Im normalen Browser sind sie nicht vorhanden.
+const CAP=window.Capacitor;const NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const FS=NATIVE?CAP.Plugins.Filesystem:null,SHARE=NATIVE?CAP.Plugins.Share:null;
+const DATAFILE="buchungen.json";
+let B=new Map();
+let cur=new Date();cur={y:cur.getFullYear(),m:cur.getMonth()};
+let editId=null,lastDeleted=null;
+const LS="hhb-v1";
+// Gespeichert wird doppelt: im App-Speicher (localStorage) und als Datei im privaten App-Ordner.
+async function loadLocal(){
+ let a=null;try{a=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
+ if((!a||!a.length)&&FS){try{const r=await FS.readFile({path:DATAFILE,directory:"DATA",encoding:"utf8"});a=JSON.parse(r.data)}catch(e){}}
+ B=new Map((a||[]).map(b=>[b.id,b]));
+}
+let fileTimer=null,loaded=false;
+function saveLocal(){const s=JSON.stringify([...B.values()]);try{localStorage.setItem(LS,s)}catch(e){}
+ if(FS&&loaded){clearTimeout(fileTimer);fileTimer=setTimeout(()=>FS.writeFile({path:DATAFILE,directory:"DATA",encoding:"utf8",data:s}).catch(()=>{}),300)}}
+function setStatus(t){$("status").textContent=t}
+function setStatusOk(){setStatus("Gespeichert auf diesem Gerät · "+B.size+" Buchung"+(B.size===1?"":"en")+" insgesamt. Tipp: ab und zu „Als Excel sichern“, falls das Handy verloren geht.")}
+function fillKat(sel){const t=document.querySelector("input[name=t]:checked").value;const l=t==="E"?KE:KA;const v=sel??$("kat").value;$("kat").innerHTML=l.map(k=>`<option>${esc(k)}</option>`).join("")+(sel&&!l.includes(sel)?`<option>${esc(sel)}</option>`:"");if(l.includes(v)||sel)$("kat").value=v;}
+function monthItems(y,m){const p=y+"-"+pad(m+1);return [...B.values()].filter(b=>b.d.startsWith(p))}
+function sums(a){let e=0,x=0;for(const b of a)b.t==="E"?e+=b.b:x+=b.b;return{e,x}}
+function render(){
+ $("mname").textContent=MON[cur.m]+" "+cur.y;
+ const items=monthItems(cur.y,cur.m);const{e,x}=sums(items);const s=e-x;
+ $("saldo").textContent=(s>0?"+":"")+eur(s);$("saldo").classList.toggle("neg",s<0);
+ $("saldoTxt").textContent=items.length?(s<0?"Im Minus – mehr ausgegeben als eingenommen":"Saldo in diesem Monat")+" · "+items.length+" Buchung"+(items.length===1?"":"en"):"Noch keine Buchungen in diesem Monat";
+ $("ein").textContent=eur(e);$("aus").textContent=eur(x);const mx=Math.max(e,x,1);
+ $("einBar").style.width=(e/mx*100)+"%";$("ausBar").style.width=(x/mx*100)+"%";
+ const kat=(t,el)=>{const g={};for(const b of items)if(b.t===t)g[b.k]=(g[b.k]||0)+b.b;const r=Object.entries(g).sort((a,b)=>b[1]-a[1]);const tot=r.reduce((a,c)=>a+c[1],0);const m=r[0]?.[1]||1;
+  el.innerHTML=r.length?r.map(([k,v])=>`<div class="k ${t==="E"?"e":""}"><span>${esc(k)}</span><span class="t">${eur(v)} <span class="hint" style="display:inline">${Math.round(v/tot*100)} %</span></span><div class="bar"><i style="width:${v/m*100}%"></i></div></div>`).join(""):`<p class="empty">Keine ${t==="E"?"Einnahmen":"Ausgaben"} in diesem Monat.</p>`;return r.length};
+ kat("A",$("katAus"));$("katEinWrap").hidden=!kat("E",$("katEin"));
+ const ys=MON.map((_,i)=>sums(monthItems(cur.y,i)));const ym=Math.max(1,...ys.map(v=>Math.max(v.e,v.x)));
+ const ye=ys.reduce((a,v)=>a+v.e,0),yx=ys.reduce((a,v)=>a+v.x,0);
+ $("ytitle").textContent="Jahresverlauf "+cur.y;
+ $("ysum").textContent="Einnahmen "+eur(ye)+" · Ausgaben "+eur(yx)+" · Saldo "+(ye-yx>0?"+":"")+eur(ye-yx);
+ $("year").innerHTML=ys.map((v,i)=>`<button data-m="${i}" class="${i===cur.m?"on":""}" aria-label="${MON[i]}: Einnahmen ${eur(v.e)}, Ausgaben ${eur(v.x)}"><span class="pair"><i class="pi" style="height:${v.e/ym*100}%"></i><i class="pa" style="height:${v.x/ym*100}%"></i></span><em>${MON[i].slice(0,3)}</em></button>`).join("");
+ renderList();
+}
+function renderList(){
+ const q=$("q").value.trim().toLowerCase();
+ let a=q?[...B.values()].filter(b=>(b.n+" "+b.k+" "+b.b.toFixed(2).replace(".",",")).toLowerCase().includes(q)):monthItems(cur.y,cur.m);
+ a.sort((x,y)=>y.d.localeCompare(x.d)||(y.ts||0)-(x.ts||0));
+ if(!a.length){$("list").innerHTML=`<li class="empty">${q?"Nichts gefunden.":"Noch keine Buchungen in "+MON[cur.m]+". Oben eintragen – fertig."}</li>`;return}
+ let h="",last="";
+ for(const b of a){if(b.d!==last){last=b.d;const d=new Date(b.d+"T12:00");h+=`<li class="day">${d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:q?"numeric":undefined})}</li>`}
+  h+=`<li><button class="it ${b.id===editId?"sel":""}" data-id="${esc(b.id)}"><span class="n">${esc(b.n||b.k)}</span><span class="c">${esc(b.k)}</span><span class="b ${b.t==="E"?"in":""}">${b.t==="E"?"+":"−"}${eur(b.b)}</span></button></li>`}
+ $("list").innerHTML=h;
+}
+function toast(msg,undo){$("tmsg").textContent=msg;$("tbtn").hidden=!undo;$("toast").classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>$("toast").classList.remove("show"),undo?6000:2500)}
+function put(b){B.set(b.id,b);render();saveLocal();setStatusOk()}
+function remove(id){B.delete(id);render();saveLocal();setStatusOk()}
+function resetForm(){editId=null;$("f").reset();document.querySelector("input[name=t][value=A]").checked=true;fillKat(KA[2]);$("datum").value=today();$("ftitle").textContent="Neue Buchung";$("save").textContent="Speichern";$("del").hidden=$("cancel").hidden=true;renderList()}
+function startEdit(id){const b=B.get(id);if(!b)return;editId=id;document.querySelector(`input[name=t][value=${b.t}]`).checked=true;fillKat(b.k);$("betrag").value=b.b.toFixed(2).replace(".",",");$("datum").value=b.d;$("besch").value=b.n||"";$("ftitle").textContent="Buchung bearbeiten";$("save").textContent="Änderung speichern";$("del").hidden=$("cancel").hidden=false;renderList();$("f").scrollIntoView({behavior:"smooth",block:"center"})}
+$("f").addEventListener("submit",e=>{e.preventDefault();const amt=parseAmt($("betrag").value);if(!(amt>0)){$("betrag").focus();toast("Bitte einen Betrag eingeben");return}
+ const t=document.querySelector("input[name=t]:checked").value;const d=$("datum").value||today();
+ const old=editId?B.get(editId):null;
+ const b={id:editId||("b"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),d,t,k:$("kat").value,n:$("besch").value.trim(),b:amt,ts:old?.ts||Date.now()};
+ put(b);const[y,m]=d.split("-").map(Number);cur={y,m:m-1};toast(old?"Änderung gespeichert":(t==="E"?"Einnahme":"Ausgabe")+" über "+eur(amt)+" gespeichert");resetForm();render();
+ if(!old)$("betrag").focus()});
+$("del").onclick=()=>{const b=B.get(editId);if(!b)return;lastDeleted=b;remove(b.id);resetForm();toast("Buchung gelöscht",true)};
+$("tbtn").onclick=()=>{if(lastDeleted){put(lastDeleted);lastDeleted=null;$("toast").classList.remove("show")}};
+$("cancel").onclick=resetForm;
+document.querySelectorAll("input[name=t]").forEach(r=>r.addEventListener("change",()=>fillKat(r.value==="E"?KE[0]:KA[2])));
+$("list").addEventListener("click",e=>{const it=e.target.closest(".it");if(it)startEdit(it.dataset.id)});
+$("year").addEventListener("click",e=>{const b=e.target.closest("button");if(b){cur.m=+b.dataset.m;render()}});
+const step=n=>{let m=cur.m+n,y=cur.y;if(m<0){m=11;y--}if(m>11){m=0;y++}cur={y,m};render()};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("q").addEventListener("input",renderList);
+// Excel / CSV
+const X=window.XLSX;
+const toB64=buf=>{const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+$("exp").onclick=async()=>{
+ if(!B.size){toast("Noch keine Buchungen zum Sichern");return}
+ if(!X){toast("Excel-Funktion konnte nicht geladen werden");return}
+ const rows=[...B.values()].sort((a,b)=>a.d.localeCompare(b.d)).map(b=>({Datum:new Date(b.d+"T12:00"),Art:b.t==="E"?"Einnahme":"Ausgabe",Kategorie:b.k,Beschreibung:b.n,"Betrag (€)":b.b}));
+ const ws=X.utils.json_to_sheet(rows,{cellDates:true,dateNF:"dd.mm.yyyy"});ws["!cols"]=[{wch:12},{wch:10},{wch:22},{wch:34},{wch:12}];
+ const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Buchungen");
+ const buf=X.write(wb,{type:"array",bookType:"xlsx"});
+ const name="Haushaltsbuch "+today()+".xlsx";
+ if(NATIVE){
+  try{const w=await FS.writeFile({path:name,directory:"CACHE",data:toB64(buf)});
+   await SHARE.share({title:name,dialogTitle:"Excel-Datei sichern",files:[w.uri]});toast("Excel-Datei erstellt")}
+  catch(e){if(!/cancel/i.test(String(e?.message||e)))toast("Sichern nicht möglich")}
+  return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast("Excel-Datei gesichert")};
+$("imp").onclick=()=>$("file").click();
+$("file").onchange=async()=>{const f=$("file").files[0];$("file").value="";if(!f)return;
+ if(!X){toast("Excel-Funktion konnte nicht geladen werden");return}
+ let rows;try{const wb=f.name.toLowerCase().endsWith(".csv")?X.read(await f.text(),{type:"string",cellDates:true}):X.read(await f.arrayBuffer(),{cellDates:true});
+  const ws=wb.Sheets["Buchungen"]||wb.Sheets[wb.SheetNames[0]];rows=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null})}catch(e){toast("Datei konnte nicht gelesen werden");return}
+ const hi=rows.findIndex(r=>r&&r.some(c=>String(c??"").trim()==="Datum"));if(hi<0){toast("Keine Spalte „Datum“ gefunden");return}
+ const H=rows[hi].map(c=>String(c??"").toLowerCase());const ix=n=>H.findIndex(h=>h.startsWith(n));
+ const iD=ix("datum"),iA=ix("art"),iK=ix("kategorie"),iN=ix("beschreibung"),iB=ix("betrag");
+ const key=b=>[b.d,b.t,b.k,b.n,b.b.toFixed(2)].join("|");const have=new Set([...B.values()].map(key));
+ const toD=v=>{if(v instanceof Date)return v.getFullYear()+"-"+pad(v.getMonth()+1)+"-"+pad(v.getDate());if(typeof v==="number"){const d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate())}const m=String(v??"").match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})/);if(m)return (m[3].length===2?"20"+m[3]:m[3])+"-"+pad(m[2])+"-"+pad(m[1]);const n=String(v??"").match(/^\d{4}-\d{2}-\d{2}/);return n?n[0]:null};
+ const add=[];let i=0;
+ for(const r of rows.slice(hi+1)){if(!r)continue;const d=toD(r[iD]);const amt=typeof r[iB]==="number"?Math.abs(r[iB]):parseAmt(r[iB]??"");if(!d||!(amt>0))continue;
+  const t=String(r[iA]??"").toLowerCase().startsWith("ein")?"E":"A";const b={id:"i"+Date.now().toString(36)+(i++).toString(36),d,t,k:String(r[iK]??"").trim()||(t==="E"?"Sonstige Einnahmen":"Sonstige Ausgaben"),n:String(r[iN]??"").trim().slice(0,120),b:Math.round(amt*100)/100,ts:Date.now()+i};
+  if(!have.has(key(b))){have.add(key(b));add.push(b)}}
+ if(!add.length){toast("Keine neuen Buchungen gefunden");return}
+ for(const b of add)B.set(b.id,b);saveLocal();
+ const last=add.map(b=>b.d).sort().pop().split("-").map(Number);cur={y:last[0],m:last[1]-1};render();
+ setStatusOk();toast(add.length+" Buchungen übernommen")};
+// Daten sichern, wenn die App in den Hintergrund geht
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&FS&&loaded){clearTimeout(fileTimer);FS.writeFile({path:DATAFILE,directory:"DATA",encoding:"utf8",data:JSON.stringify([...B.values()])}).catch(()=>{})}});
+resetForm();render();
+(async()=>{const pend=[...B.values()];await loadLocal();for(const b of pend)B.set(b.id,b);loaded=true;if(pend.length)saveLocal();render();setStatusOk()})();
+}
+</script>
+</body>
+</html>
